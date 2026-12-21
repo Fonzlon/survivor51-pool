@@ -125,6 +125,38 @@
   }
   #leader .margin { font-size: 15px; color: var(--muted); }
   #leader .margin b { color: var(--text); }
+
+  /* Final state — game over, winner crowned */
+  #leader.final {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at center top, rgba(255,224,130,.45), transparent 65%),
+      radial-gradient(ellipse at center bottom, rgba(242,140,40,.25), transparent 70%),
+      linear-gradient(180deg, rgba(245,197,66,.18), rgba(245,197,66,.04));
+    box-shadow: 0 0 70px rgba(245,197,66,.4), inset 0 0 40px rgba(245,197,66,.12);
+  }
+  #leader.final .title {
+    font-size: 30px;
+    letter-spacing: 10px;
+    background: linear-gradient(100deg, #f5c542 20%, #fffbe0 45%, #ffe066 55%, #f5c542 80%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3.5s linear infinite;
+  }
+  #leader.final .title::before, #leader.final .title::after { content: "🏆"; -webkit-text-fill-color: initial; margin: 0 14px; letter-spacing: 0; }
+  #leader.final .champ img { width: 200px; height: 200px; }
+  #leader.final .champ .cname { font-size: 48px; }
+  #leader.final .champ .cpts { font-size: 26px; }
+  #leader.final .confetti { position: absolute; inset: 0; pointer-events: none; }
+  #leader.final .confetti i {
+    position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; opacity: .9;
+    animation: fall linear infinite;
+  }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @keyframes fall { to { transform: translateY(520px) rotate(720deg); opacity: .2; } }
+  @media (prefers-reduced-motion: reduce) { #leader.final .confetti { display: none; } #leader.final .title { animation: none; } }
   @keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
   @keyframes glow { 50% { box-shadow: 0 0 0 8px rgba(245,197,66,.3), 0 0 60px rgba(245,197,66,.8); } }
 
@@ -396,8 +428,12 @@
     const margin = leaders.length === 1 && chasers.length
       ? `<div class="margin"><b>${top - chasers[0].points}</b> point${top - chasers[0].points === 1 ? "" : "s"} ahead of ${chasers.filter(c => c.points === chasers[0].points).map(c => c.name).join(" & ")}</div>`
       : "";
-    el.className = "spotlight";
-    el.innerHTML = `
+    const over = !!winner();
+    el.className = over ? "spotlight final" : "spotlight";
+    const colors = ["#f5c542", "#f28c28", "#ffb347", "#fff3b0", "#c0392b"];
+    const confetti = over ? `<div class="confetti">${Array.from({ length: 36 }, (_, i) =>
+      `<i style="left:${(i * 37) % 100}%;background:${colors[i % colors.length]};animation-duration:${3 + (i % 5) * 0.8}s;animation-delay:${-(i % 7) * 0.9}s"></i>`).join("")}</div>` : "";
+    el.innerHTML = confetti + `
       <div class="title">${winner() ? (leaders.length > 1 ? "Co-winners" : "Winner") : (leaders.length > 1 ? "Tied for the lead" : "Current leader")}</div>
       <div class="champs">
         ${leaders.map(p => `<div class="champ">
