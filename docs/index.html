@@ -398,7 +398,7 @@
       : "";
     el.className = "spotlight";
     el.innerHTML = `
-      <div class="title">${leaders.length > 1 ? "Tied for the lead" : "Current leader"}</div>
+      <div class="title">${winner() ? (leaders.length > 1 ? "Co-winners" : "Winner") : (leaders.length > 1 ? "Tied for the lead" : "Current leader")}</div>
       <div class="champs">
         ${leaders.map(p => `<div class="champ">
           <div class="crown-big">👑</div>
@@ -416,7 +416,7 @@
     const rankOf = p => ranked.findIndex(r => r.points === p.points) + 1;
     document.getElementById("players").innerHTML = scored.map(p => `
       <div class="player ${leaderNames.includes(p.name) ? "leading" : ""}">
-        ${leaderNames.includes(p.name) ? `<div class="badge">LEADER</div>` : ""}
+        ${leaderNames.includes(p.name) ? `<div class="badge">${winner() ? "WINNER" : "LEADER"}</div>` : ""}
         <div class="player-head">
           <img src="${p.avatar}" alt="${p.name}">
           <div>
